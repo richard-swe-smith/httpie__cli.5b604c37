@@ -136,11 +136,9 @@ class EncodedStream(BaseStream):
         self.output_encoding = output_encoding or UTF8
 
     def iter_body(self) -> Iterable[bytes]:
-        for line, lf in self.msg.iter_lines(self.CHUNK_SIZE):
-            if b'\0' in line:
-                raise BinarySuppressedError()
-            line = self.decode_chunk(line)
-            yield smart_encode(line, self.output_encoding) + lf
+        """Return an iterator over the message body."""
+        for raw_chunk in self.msg.iter_body(self.CHUNK_SIZE):
+            yield self.decode_chunk(raw_chunk)
 
     def decode_chunk(self, raw_chunk: str) -> str:
         chunk, guessed_encoding = smart_decode(raw_chunk, self.encoding)
