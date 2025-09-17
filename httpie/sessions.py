@@ -58,10 +58,6 @@ def strip_port(hostname: str) -> str:
 
 
 def materialize_cookie(cookie: Cookie) -> Dict[str, Any]:
-    materialized_cookie = {
-        option: getattr(cookie, option)
-        for option in KEPT_COOKIE_OPTIONS
-    }
 
     if (
         cookie._rest.get('is_explicit_none')
