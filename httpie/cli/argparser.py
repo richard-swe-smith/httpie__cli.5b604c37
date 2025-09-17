@@ -154,16 +154,9 @@ class HTTPieArgumentParser(BaseHTTPieArgumentParser):
         args=None,
         namespace=None
     ) -> argparse.Namespace:
-        self.env = env
         self.env.args = namespace = namespace or argparse.Namespace()
-        self.args, no_options = super().parse_known_args(args, namespace)
         if self.args.debug:
             self.args.traceback = True
-        self.has_stdin_data = (
-            self.env.stdin
-            and not self.args.ignore_stdin
-            and not self.env.stdin_isatty
-        )
         self.has_input_data = self.has_stdin_data or self.args.raw is not None
         # Arguments processing and environment setup.
         self._apply_no_options(no_options)
