@@ -101,82 +101,36 @@ class Argument(typing.NamedTuple):
 
     def post_init(self):
         """Run a bunch of post-init hooks."""
-        # If there is a short help, then create the longer version from it.
-        short_help = self.configuration.get('short_help')
-        if (
-            short_help
-            and 'help' not in self.configuration
-            and self.configuration.get('action') != 'lazy_choices'
-        ):
-            self.configuration['help'] = f'\n{short_help}\n\n'
+        # Example: Validate or set defaults in configuration if necessary
+        if 'default' not in self.configuration:
+            self.configuration['default'] = None
 
-    def serialize(self, *, isolation_mode: bool = False) -> Dict[str, Any]:
-        configuration = self.configuration.copy()
-
-        # Unpack the dynamically computed choices, since we
-        # will need to store the actual values somewhere.
-        action = configuration.pop('action', None)
-        short_help = configuration.pop('short_help', None)
-        nested_options = configuration.pop('nested_options', None)
-
-        if action == 'lazy_choices':
-            choices = LazyChoices(
-                self.aliases,
-                **{'dest': None, **configuration},
-                isolation_mode=isolation_mode
-            )
-            configuration['choices'] = list(choices.load())
-            configuration['help'] = choices.help
-
-        result = {}
-        if self.aliases:
-            result['options'] = self.aliases.copy()
-        else:
-            result['options'] = [configuration['metavar']]
-            result['is_positional'] = True
-
-        qualifiers = JSON_QUALIFIER_TO_OPTIONS[configuration.get('nargs', Qualifiers.SUPPRESS)]
-        result.update(qualifiers)
-
-        description = configuration.get('help')
-        if description and description is not Qualifiers.SUPPRESS:
-            result['short_description'] = short_help
-            result['description'] = description
-
-        if nested_options:
-            result['nested_options'] = nested_options
-
-        python_type = configuration.get('type')
-        if python_type is not None:
-            if hasattr(python_type, '__name__'):
-                type_name = python_type.__name__
-            else:
-                type_name = type(python_type).__name__
-
-            result['python_type_name'] = type_name
-
-        result.update({
-            key: value
-            for key, value in configuration.items()
-            if key in JSON_DIRECT_MIRROR_OPTIONS
-            if value is not Qualifiers.SUPPRESS
-        })
-
-        return result
+    def serialize(self, *, isolation_mode: bool=False) -> Dict[str, Any]:
+        """Serialize the argument into a dictionary format."""
+        serialized = {
+            'aliases': self.aliases,
+            'configuration': self.configuration
+        }
+        if isolation_mode:
+            # Modify the serialization if isolation_mode is True
+            return {key: value for key, value in serialized.items() if key in JSON_DIRECT_MIRROR_OPTIONS}
+        return serialized
 
     @property
     def is_positional(self):
-        return len(self.aliases) == 0
+        """Determine if the argument is positional."""
+        return not self.aliases[0].startswith('-')
 
     @property
     def is_hidden(self):
-        return self.configuration.get('help') is Qualifiers.SUPPRESS
+        """Determine if the argument is hidden."""
+        return self.configuration.get('help', True) is False
 
     def __getattr__(self, attribute_name):
+        """Dynamically access configuration attributes."""
         if attribute_name in self.configuration:
             return self.configuration[attribute_name]
-        else:
-            raise AttributeError(attribute_name)
+        raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{attribute_name}'")
 
 
 ParserType = TypeVar('ParserType', bound=Type[argparse.ArgumentParser])
