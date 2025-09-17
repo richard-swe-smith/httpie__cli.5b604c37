@@ -470,14 +470,6 @@ class HTTPieArgumentParser(BaseHTTPieArgumentParser):
         if self.args.files and not self.args.form:
             # `http url @/path/to/file`
             request_file = None
-            for key, file in self.args.files.items():
-                if key != '':
-                    self.error(
-                        'Invalid file fields (perhaps you meant --form?):'
-                        f' {",".join(self.args.files.keys())}')
-                if request_file is not None:
-                    self.error("Can't read request from multiple files")
-                request_file = file
 
             fn, fd, ct = request_file
             self.args.files = {}
