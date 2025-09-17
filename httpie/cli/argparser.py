@@ -366,9 +366,6 @@ class HTTPieArgumentParser(BaseHTTPieArgumentParser):
             if not option.startswith('--no-'):
                 invalid.append(option)
                 continue
-
-            # --no-option => --option
-            inverted = '--' + option[5:]
             for action in self._actions:
                 if inverted in action.option_strings:
                     setattr(self.args, action.dest, action.default)
