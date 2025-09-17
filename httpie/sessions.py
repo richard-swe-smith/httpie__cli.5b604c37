@@ -168,17 +168,6 @@ class Session(BaseConfigDict):
             self.cookie_jar.set(**cookie)
 
     def pre_process_data(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        for key, deserializer, importer in [
-            ('cookies', legacy_cookies.pre_process, self._add_cookies),
-            ('headers', legacy_headers.pre_process, self._headers.update),
-        ]:
-            values = data.get(key)
-            if values:
-                normalized_values = deserializer(self, values)
-            else:
-                normalized_values = []
-
-            importer(normalized_values)
 
         return data
 
