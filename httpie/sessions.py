@@ -227,26 +227,6 @@ class Session(BaseConfigDict):
 
         return new_headers
 
-    def update_headers(self, request_headers: HTTPHeadersDict):
-        """
-        Update the session headers with the request ones while ignoring
-        certain name prefixes.
-
-        """
-
-        new_headers = self._compute_new_headers(request_headers)
-        new_keys = new_headers.copy().keys()
-
-        # New headers will take priority over the existing ones, and override
-        # them directly instead of extending them.
-        for key, value in self._headers.copy().items():
-            if key in new_keys:
-                continue
-
-            new_headers.add(key, value)
-
-        self._headers = new_headers
-
     @property
     def headers(self) -> HTTPHeadersDict:
         return self._headers.copy()
@@ -255,10 +235,6 @@ class Session(BaseConfigDict):
     def cookies(self) -> RequestsCookieJar:
         self.cookie_jar.clear_expired_cookies()
         return self.cookie_jar
-
-    @cookies.setter
-    def cookies(self, jar: RequestsCookieJar):
-        self.cookie_jar = jar
 
     def remove_cookies(self, cookies: List[Dict[str, str]]):
         for cookie in cookies:
@@ -302,10 +278,6 @@ class Session(BaseConfigDict):
     def auth(self, auth: dict):
         assert {'type', 'raw_auth'} == auth.keys()
         self['auth'] = auth
-
-    @property
-    def is_anonymous(self):
-        return is_anonymous_session(self.session_id)
 
     def warn_legacy_usage(self, warning: str) -> None:
         if self.suppress_legacy_warnings:
