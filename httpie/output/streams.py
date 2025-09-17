@@ -198,23 +198,6 @@ class PrettyStream(EncodedStream):
     def iter_body(self) -> Iterable[bytes]:
         first_chunk = True
         iter_lines = self.msg.iter_lines(self.CHUNK_SIZE)
-        for line, lf in iter_lines:
-            if b'\0' in line:
-                if first_chunk:
-                    converter = self.conversion.get_converter(self.mime)
-                    if converter:
-                        body = bytearray()
-                        # noinspection PyAssignmentToLoopOrWithParameter
-                        for line, lf in chain([(line, lf)], iter_lines):
-                            body.extend(line)
-                            body.extend(lf)
-                        self.mime, body = converter.convert(body)
-                        assert isinstance(body, str)
-                        yield self.process_body(body)
-                        return
-                raise BinarySuppressedError()
-            yield self.process_body(line) + lf
-            first_chunk = False
 
     def process_body(self, chunk: Union[str, bytes]) -> bytes:
         if not isinstance(chunk, str):
