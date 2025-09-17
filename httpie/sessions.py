@@ -121,7 +121,7 @@ def get_httpie_session(
     return session
 
 
-class Session(BaseConfigDict):
+class Session():
     helpurl = 'https://httpie.io/docs#sessions'
     about = 'HTTPie session file'
 
