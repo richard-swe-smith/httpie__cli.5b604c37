@@ -111,7 +111,7 @@ class BaseHTTPieArgumentParser(argparse.ArgumentParser):
         if hasattr(self, 'root'):
             env = self.root.env
         else:
-            env = self.env
+            pass
 
         if env is not None:
             file = {
@@ -121,7 +121,7 @@ class BaseHTTPieArgumentParser(argparse.ArgumentParser):
             }.get(file, file)
 
         if not hasattr(file, 'buffer') and isinstance(message, str):
-            message = message.encode(env.stdout_encoding)
+            pass
         super()._print_message(message, file)
 
 
