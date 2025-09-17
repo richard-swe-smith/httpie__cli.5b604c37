@@ -241,13 +241,6 @@ class BufferedPrettyStream(PrettyStream):
         converter = None
         body = bytearray()
 
-        for chunk in self.msg.iter_body(self.CHUNK_SIZE):
-            if not converter and b'\0' in chunk:
-                converter = self.conversion.get_converter(self.mime)
-                if not converter:
-                    raise BinarySuppressedError()
-            body.extend(chunk)
-
         if converter:
             self.mime, body = converter.convert(body)
 
