@@ -67,15 +67,7 @@ class BaseStream(metaclass=ABCMeta):
             yield b'\r\n\r\n'
 
         if self.output_options.body:
-            try:
-                for chunk in self.iter_body():
-                    yield chunk
-                    if self.on_body_chunk_downloaded:
-                        self.on_body_chunk_downloaded(chunk)
-            except DataSuppressedError as e:
-                if self.output_options.headers:
-                    yield b'\n'
-                yield e.message
+            pass
 
         if self.output_options.meta:
             if self.output_options.body:
